@@ -7,8 +7,8 @@ export const fetchByServer = async (options: RequestOptions) => {
       body: JSON.stringify(options),
     });
     const resJson = await res.json();
-    if (resJson && resJson.responseString) {
-      return resJson.responseString as string;
+    if (resJson && resJson.response_string) {
+      return resJson.response_string as string;
     }
     throw new Error("error get response string");
   } catch (err: unknown) {

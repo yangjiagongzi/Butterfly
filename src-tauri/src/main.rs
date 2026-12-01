@@ -2,5 +2,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
-    butterflytauri_lib::run()
+    butterfly_lib::run()
 }

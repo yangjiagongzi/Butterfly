@@ -80,10 +80,33 @@ export const parseUrl = (url: string) => {
     host:
       parsedUrl.host !== "www.superrandomhost28476561927456.com"
         ? parsedUrl.host
-        : "unspecified-host",
+        : "",
     path: parsedUrl.pathname,
     params,
   };
+};
+
+export const parseOrigin = (url: string, hostInHeader?: string) => {
+  let host: URL | undefined = undefined;
+  try {
+    if (hostInHeader) {
+      if (
+        hostInHeader.startsWith("http://") ||
+        hostInHeader.startsWith("https://")
+      ) {
+        host = new URL(hostInHeader);
+      } else {
+        host = new URL("https://" + hostInHeader);
+      }
+    }
+  } catch (err) {
+    console.log(err);
+  }
+  try {
+    return new URL(url, host).href;
+  } catch (err) {
+    throw err;
+  }
 };
 
 export const trim = (

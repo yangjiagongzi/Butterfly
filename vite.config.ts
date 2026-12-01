@@ -1,23 +1,33 @@
-import { defineConfig } from "vite";
+import { vanillaExtractPlugin } from "@vanilla-extract/vite-plugin";
 import react from "@vitejs/plugin-react";
+import process from "node:process";
 import path from "path";
+import { defineConfig } from "vite";
+import { createRelayPlugin } from "vite-plugin-relay";
+import svgr from "vite-plugin-svgr";
 
 const host = process.env.TAURI_DEV_HOST;
 
-// https://vitejs.dev/config/
-export default defineConfig(async () => ({
-  plugins: [react()],
-
-  // Vite options tailored for Tauri development and only applied in `tauri dev` or `tauri build`
-  //
-  // 1. prevent vite from obscuring rust errors
+export default defineConfig(() => ({
+  plugins: [
+    react(),
+    vanillaExtractPlugin(),
+    svgr({
+      svgrOptions: {
+        replaceAttrValues: { "#000": "currentColor" },
+      },
+    }),
+    createRelayPlugin({
+      eagerEsModules: true,
+      artifactDirectory: "./src/__generated__",
+    }),
+  ],
   resolve: {
     alias: {
-      "~": path.resolve(__dirname, "./src"),
+      "~": path.resolve(__dirname, "src"),
     },
   },
   clearScreen: false,
-  // 2. tauri expects a fixed port, fail if that port is not available
   server: {
     port: 1420,
     strictPort: true,
@@ -30,7 +40,6 @@ export default defineConfig(async () => ({
         }
       : undefined,
     watch: {
-      // 3. tell vite to ignore watching `src-tauri`
       ignored: ["**/src-tauri/**"],
     },
   },

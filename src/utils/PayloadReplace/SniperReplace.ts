@@ -42,12 +42,12 @@ export default class SniperReplace {
     }
 
     return format(
-      new Array(pointCount).fill("").map((item, idx) => {
+      new Array(pointCount).fill("").map((_, idx) => {
         if (idx === this.handlePointIdx) {
           return { value: payloadValue!, replace: true };
         }
         return { value: "", replace: false };
-      })
+      }),
     );
   };
 }

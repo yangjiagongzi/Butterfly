@@ -68,15 +68,6 @@ export const IntruderOptionsDelayBetweenReqType = {
   Increase: { id: "Increase", name: "自增" },
 } as const;
 
-export const RequestOptionsDefaultValue: RequestOptions = {
-  id: "default-empty",
-  method: HttpMethod.get,
-  url: "",
-  headers: [{ id: "default-empty", key: "", value: "", enable: true }],
-  params: [{ id: "default-empty", key: "", value: "", enable: true }],
-  body: "",
-};
-
 export const IntruderOptionsDefaultValue: IntruderOptions = {
   attackType: AttackType.Sniper.id,
   httpMessage: "",
@@ -110,7 +101,6 @@ export type SettingsParams = {
 };
 
 export type RequestOptions = {
-  id: string;
   method: HttpMethod;
   url: string;
   headers: HeaderParamsItem[];

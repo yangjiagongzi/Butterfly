@@ -13,6 +13,7 @@ import {
   ParseBodyParam,
   ParseCookieParam,
   ParseHeader,
+  parseOrigin,
   parseUrl,
   prettifyHeaderName,
   splitBy,
@@ -33,10 +34,12 @@ const parseStartRow = (startRow: string, hostInHeader: string) => {
 
   try {
     const { host, path, params } = parseUrl(target);
+    const targetPath = parseOrigin(target, hostInHeader);
+
     return {
       method,
       protocolVersion,
-      target,
+      target: targetPath,
       host: host || hostInHeader,
       path,
       queryParams: params,
@@ -99,12 +102,12 @@ const parseCookieRows = (cookiesRow?: string) => {
 
 const processTransferEncodingChunked = (
   bodyRows: string,
-  headers: ParseHeader[]
+  headers: ParseHeader[],
 ) => {
   const isChunked = headers.some(
     (h) =>
       h.name === HttpHeader.transferEncoding.toString() &&
-      h.value.includes("chunked")
+      h.value.includes("chunked"),
   );
   if (!isChunked) {
     return bodyRows;
@@ -131,14 +134,14 @@ const processTransferEncodingChunked = (
 const getBoundary = (contentType?: string) => {
   if (!contentType) {
     throw new Error(
-      "Message with multipart/form-data body must have Content-Type header with boundary"
+      "Message with multipart/form-data body must have Content-Type header with boundary",
     );
   }
 
   const params = contentType.split(";")[1];
   if (!params) {
     throw new Error(
-      "Message with multipart/form-data body must have Content-Type header with boundary"
+      "Message with multipart/form-data body must have Content-Type header with boundary",
     );
   }
 
@@ -151,13 +154,13 @@ const getBoundary = (contentType?: string) => {
 
 const parseFormDataBody = (
   bodyRows: string,
-  contentType?: string
+  contentType?: string,
 ): ParseBody => {
   const boundary = getBoundary(contentType);
   const params = bodyRows
     .split(`--${boundary}`)
     // skip first and last items, which contains boundary
-    .filter((unused, index, params) => index > 0 && index < params.length - 1)
+    .filter((_, index, params) => index > 0 && index < params.length - 1)
     .map((paramGroup) => parseFormData(paramGroup));
   return {
     boundary,
@@ -182,9 +185,11 @@ const parseTextBody = (bodyRows: string): ParseBody => {
   };
 };
 
+// @ts-expect-error: 暂时保留，后续使用
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const parseBodyRows = (
   bodyRows: string,
-  headers: ParseHeader[]
+  headers: ParseHeader[],
 ): ParseBody | undefined => {
   if (!bodyRows) {
     return;
@@ -194,7 +199,7 @@ const parseBodyRows = (
 
   let contentType = null;
   const contentTypeHeader = headers.find(
-    (h) => h.name === HttpHeader.contentType.toString()
+    (h) => h.name === HttpHeader.contentType.toString(),
   );
   if (contentTypeHeader?.value) {
     contentType = contentTypeHeader.value.toLowerCase().split(";")[0];
@@ -226,7 +231,7 @@ export const parse = (rawMessage: string) => {
 
   // startRow
   const hostRow = headerRows.find((row) =>
-    row.toLowerCase().startsWith("host:")
+    row.toLowerCase().startsWith("host:"),
   );
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [_, hostInHeader] = splitBy(hostRow || "", ":");
@@ -237,17 +242,32 @@ export const parse = (rawMessage: string) => {
 
   // cookies
   const cookiesRow = headerRows.find((row) =>
-    row.toLowerCase().startsWith("cookie:")
+    row.toLowerCase().startsWith("cookie:"),
   );
   const cookies = parseCookieRows(cookiesRow);
 
   // body
-  const body = parseBodyRows(bodyRows, headers);
+  // const body = parseBodyRows(bodyRows, headers);
 
   return {
     ...startRowValue,
     headers,
     cookies,
-    body,
+    body: bodyRows,
   };
 };
+
+export function parseHttpMethod(v: string): HttpMethod {
+  const map: Record<string, HttpMethod> = {
+    CONNECT: HttpMethod.connect,
+    OPTIONS: HttpMethod.options,
+    TRACE: HttpMethod.trace,
+    HEAD: HttpMethod.head,
+    GET: HttpMethod.get,
+    POST: HttpMethod.post,
+    PUT: HttpMethod.put,
+    PATCH: HttpMethod.patch,
+    DELETE: HttpMethod.delete,
+  };
+  return map[v] ?? HttpMethod.get;
+}

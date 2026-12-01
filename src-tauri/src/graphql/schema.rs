@@ -1,9 +1,5 @@
 use super::objects::app_config;
-use super::objects::proxy_config;
-use super::objects::repeater_config;
-use super::types::{
-    AppConfig, AppConfigInput, ProxyConfig, ProxyConfigInput, RepeaterConfig, RepeaterConfigInput,
-};
+use super::types::{AppConfig, AppConfigInput};
 use crate::database::DbState;
 use async_graphql::{Context, EmptySubscription, Object, Result, Schema};
 
@@ -14,16 +10,6 @@ impl QueryRoot {
     async fn app_config(&self, ctx: &Context<'_>) -> Result<AppConfig> {
         let db = ctx.data::<DbState>()?;
         let cfg = app_config::get_app_config(&db.0).await?;
-        Ok(cfg)
-    }
-    async fn proxy_config(&self, ctx: &Context<'_>) -> Result<ProxyConfig> {
-        let db = ctx.data::<DbState>()?;
-        let cfg = proxy_config::get_proxy_config(&db.0).await?;
-        Ok(cfg)
-    }
-    async fn repeater_config(&self, ctx: &Context<'_>) -> Result<RepeaterConfig> {
-        let db = ctx.data::<DbState>()?;
-        let cfg = repeater_config::get_repeater_config(&db.0).await?;
         Ok(cfg)
     }
 }
@@ -39,26 +25,6 @@ impl MutationRoot {
     ) -> Result<AppConfig> {
         let db = ctx.data::<DbState>()?;
         let cfg = app_config::update_app_config(&db.0, input).await?;
-        Ok(cfg)
-    }
-
-    async fn update_proxy_config(
-        &self,
-        ctx: &Context<'_>,
-        input: ProxyConfigInput,
-    ) -> Result<ProxyConfig> {
-        let db = ctx.data::<DbState>()?;
-        let cfg = proxy_config::update_proxy_config(&db.0, input).await?;
-        Ok(cfg)
-    }
-
-    async fn update_repeater_config(
-        &self,
-        ctx: &Context<'_>,
-        input: RepeaterConfigInput,
-    ) -> Result<RepeaterConfig> {
-        let db = ctx.data::<DbState>()?;
-        let cfg = repeater_config::update_repeater_config(&db.0, input).await?;
         Ok(cfg)
     }
 }

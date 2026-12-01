@@ -1,3 +1,4 @@
+#![allow(dead_code)]
 use std::{collections::HashMap, str::FromStr};
 
 pub(super) fn parse_bool(map: &HashMap<String, Option<String>>, key: &str, default: bool) -> bool {

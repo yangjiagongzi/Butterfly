@@ -8,6 +8,7 @@ use std::str::FromStr;
 pub(in super::super) struct AppConfig {
     pub theme_mode: ThemeMode,
     pub notification: bool,
+    pub note_path: String,
 }
 
 #[Object]
@@ -20,6 +21,9 @@ impl AppConfig {
     }
     async fn notification(&self) -> bool {
         self.notification
+    }
+    async fn note_path(&self) -> &String {
+        &self.note_path
     }
 }
 
@@ -35,10 +39,12 @@ impl AppConfig {
             _ => ThemeMode::default(),
         };
         let notification = utils::parse_bool(&map, "notification", false);
+        let note_path = utils::parse_str_or_empty(&map, "note_path");
 
         Self {
             theme_mode,
             notification,
+            note_path,
         }
     }
 }

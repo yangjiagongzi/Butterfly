@@ -43,51 +43,11 @@ impl MigrationTrait for Migration {
                     .to_owned(),
             )
             .await?;
-        manager
-            .create_table(
-                Table::create()
-                    .table(Config::Table)
-                    .if_not_exists()
-                    .col(
-                        ColumnDef::new(Config::Id)
-                            .big_integer()
-                            .not_null()
-                            .auto_increment()
-                            .primary_key(),
-                    )
-                    .col(ColumnDef::new(Config::Type).string().not_null())
-                    .col(ColumnDef::new(Config::Key).string().not_null())
-                    .col(ColumnDef::new(Config::Value).string())
-                    .col(ColumnDef::new(Config::UpdateAt).big_integer().not_null())
-                    .col(ColumnDef::new(Config::CreateAt).big_integer().not_null())
-                    .col(
-                        ColumnDef::new(Config::IsDeleted)
-                            .integer()
-                            .not_null()
-                            .default(0),
-                    )
-                    .to_owned(),
-            )
-            .await?;
-        manager
-            .create_index(
-                Index::create()
-                    .name("idx_config_type_key")
-                    .table(Config::Table)
-                    .col(Config::Key)
-                    .col(Config::Type)
-                    .unique()
-                    .if_not_exists()
-                    .to_owned(),
-            )
-            .await?;
+
         Ok(())
     }
 
     async fn down(&self, manager: &SchemaManager) -> Result<(), DbErr> {
-        manager
-            .drop_table(Table::drop().table(Config::Table).to_owned())
-            .await?;
         manager
             .drop_table(Table::drop().table(App::Table).to_owned())
             .await
@@ -107,18 +67,6 @@ impl MigratorTrait for Migrator {
 enum App {
     Table,
     Id,
-    Key,
-    Value,
-    UpdateAt,
-    CreateAt,
-    IsDeleted,
-}
-
-#[derive(DeriveIden)]
-enum Config {
-    Table,
-    Id,
-    Type,
     Key,
     Value,
     UpdateAt,

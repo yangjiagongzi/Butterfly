@@ -2,86 +2,21 @@ type AppConfig {
 	id: ID!
 	themeMode: ThemeMode!
 	notification: Boolean!
+	notePath: String!
 }
 
 input AppConfigInput {
 	themeMode: ThemeMode!
 	notification: Boolean!
-}
-
-type HeaderParamsItem {
-	id: String!
-	key: String!
-	value: String!
-	enable: Boolean!
-}
-
-input HeaderParamsItemInput {
-	id: String!
-	key: String!
-	value: String!
-	enable: Boolean!
-}
-
-enum HttpMethod {
-	CONNECT
-	OPTIONS
-	TRACE
-	HEAD
-	GET
-	POST
-	PUT
-	PATCH
-	DELETE
+	notePath: String!
 }
 
 type MutationRoot {
 	updateAppConfig(input: AppConfigInput!): AppConfig!
-	updateProxyConfig(input: ProxyConfigInput!): ProxyConfig!
-	updateRepeaterConfig(input: RepeaterConfigInput!): RepeaterConfig!
-}
-
-type ProxyConfig {
-	id: ID!
-	listenHost: String!
-	listenPort: Int!
-	enableSsl: Boolean!
-	upstreamProxy: String!
-	interceptRequest: Boolean!
-	interceptResponse: Boolean!
-}
-
-input ProxyConfigInput {
-	listenHost: String!
-	listenPort: Int!
-	enableSsl: Boolean!
-	upstreamProxy: String!
-	interceptRequest: Boolean!
-	interceptResponse: Boolean!
 }
 
 type QueryRoot {
 	appConfig: AppConfig!
-	proxyConfig: ProxyConfig!
-	repeaterConfig: RepeaterConfig!
-}
-
-type RepeaterConfig {
-	id: ID!
-	method: HttpMethod!
-	url: String!
-	headers: [HeaderParamsItem!]!
-	params: [HeaderParamsItem!]!
-	body: String!
-	response: String!
-}
-
-input RepeaterConfigInput {
-	method: HttpMethod!
-	url: String!
-	headers: [HeaderParamsItemInput!]!
-	params: [HeaderParamsItemInput!]!
-	body: String!
 }
 
 enum ThemeMode {

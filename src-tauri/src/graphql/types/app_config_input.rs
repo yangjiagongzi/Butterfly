@@ -6,6 +6,7 @@ use std::collections::HashMap;
 pub(in super::super) struct AppConfigInput {
     pub theme_mode: ThemeMode,
     pub notification: bool,
+    pub note_path: String,
 }
 
 impl AppConfigInput {
@@ -19,6 +20,7 @@ impl AppConfigInput {
             "notification".to_string(),
             Some(self.notification.to_string()),
         );
+        map.insert("note_path".to_string(), Some(self.note_path.clone()));
         map
     }
 }
